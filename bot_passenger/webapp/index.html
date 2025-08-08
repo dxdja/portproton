@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказ такси (ОАЭ)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        html, body, #map {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        #form {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255,255,255,0.95);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+        #form input, #form button {
+            margin: 5px 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+<div id="form">
+    <h3>Заказ такси</h3>
+    <label>Откуда:</label>
+    <input type="text" id="from" placeholder="Укажите точку отправления">
+    <label>Куда:</label>
+    <input type="text" id="to" placeholder="Укажите точку назначения">
+    <button id="send">Заказать</button>
+</div>
+<div id="map"></div>
+<script src="https://api-maps.yandex.ru/2.1/?apikey=d8cd5828-a049-4f88-9a6a-53685be26612&lang=ru_RU" type="text/javascript"></script>
+<script src="webapp.js"></script>
+</body>
+</html>

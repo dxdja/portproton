@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Таксометр для водителя</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        html, body, #map {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        #controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255,255,255,0.95);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+        #controls button {
+            margin: 5px 0;
+            width: 100%;
+        }
+        #info {
+            margin-top: 10px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+<div id="controls">
+    <button id="startRide">Старт поездки</button>
+    <button id="stopRide">Завершить поездку</button>
+    <div id="info"></div>
+</div>
+<div id="map"></div>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBmT20Yaajiizm6dgOMGJ2eiWeaEbFtnpQ&libraries=geometry,places"></script>
+<script>
+let map, routePath, routeCoords = [], watchId, startTime, distance = 0, lastLatLng = null;
+function initMap() {
+    map = new google.maps.Map(document.getElementById("map"), {
+        center: { lat: 25.2048, lng: 55.2708 },
+        zoom: 13
+    });
+    routePath = new google.maps.Polyline({ path: [], geodesic: true, strokeColor: '#0000FF', strokeOpacity: 1.0, strokeWeight: 4 });
+    routePath.setMap(map);
+    document.getElementById('startRide').onclick = startRide;
+    document.getElementById('stopRide').onclick = stopRide;
+}
+function startRide() {
+    distance = 0;
+    routeCoords = [];
+    lastLatLng = null;
+    startTime = Date.now();
+    routePath.setPath([]);
+    if (navigator.geolocation) {
+        watchId = navigator.geolocation.watchPosition(onPosition, null, { enableHighAccuracy: true });
+    }
+    document.getElementById("info").innerText = "Поездка началась...";
+}
+function stopRide() {
+    if (watchId) navigator.geolocation.clearWatch(watchId);
+    let duration = (Date.now() - startTime) / 1000;
+    let price = calculatePrice(distance, duration);
+    document.getElementById("info").innerText = `Поездка завершена!\nДистанция: ${distance.toFixed(2)} км\nВремя: ${Math.round(duration/60)} мин\nСтоимость: ${price} AED`;
+}
+function onPosition(pos) {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+    const latLng = new google.maps.LatLng(lat, lng);
+    if (lastLatLng) {
+        distance += google.maps.geometry.spherical.computeDistanceBetween(lastLatLng, latLng) / 1000;
+    }
+    lastLatLng = latLng;
+    routeCoords.push(latLng);
+    routePath.setPath(routeCoords);
+    map.setCenter(latLng);
+    document.getElementById("info").innerText = `Текущая дистанция: ${distance.toFixed(2)} км`;
+}
+function calculatePrice(dist, dur) {
+    return Math.round(10 + dist * 2 + (dur / 60) * 0.5);
+}
+window.initMap = initMap;
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBmT20Yaajiizm6dgOMGJ2eiWeaEbFtnpQ&callback=initMap&libraries=geometry,places"></script>
+</body>
+</html>
